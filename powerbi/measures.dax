@@ -1,0 +1,65 @@
+// Paste into DAX query view and choose Run. Compare the result with VALIDATION.md,
+// then choose "Update model with changes" to add every measure to the Fact table.
+DEFINE
+    MEASURE 'Fact'[Actual] = CALCULATE ( SUM ( 'Fact'[Value] ), 'Scenario'[Scenario] = "Actual" )
+    MEASURE 'Fact'[Plan] = CALCULATE ( SUM ( 'Fact'[Value] ), 'Scenario'[Scenario] = "Plan" )
+    MEASURE 'Fact'[LE1] = CALCULATE ( SUM ( 'Fact'[Value] ), 'Scenario'[Scenario] = "LE1" )
+    MEASURE 'Fact'[LE2] = CALCULATE ( SUM ( 'Fact'[Value] ), 'Scenario'[Scenario] = "LE2" )
+    MEASURE 'Fact'[LE3] = CALCULATE ( SUM ( 'Fact'[Value] ), 'Scenario'[Scenario] = "LE3" )
+
+    // ABS keeps the sign right where the plan is negative.
+    MEASURE 'Fact'[Variance] = [Actual] - [Plan]
+    MEASURE 'Fact'[Variance %] = DIVIDE ( [Variance], ABS ( [Plan] ) )
+    MEASURE 'Fact'[Over Plan Flag] =
+        SWITCH (
+            TRUE (),
+            ISBLANK ( [Actual] ) && ISBLANK ( [Plan] ), BLANK (),
+            ISBLANK ( [Plan] ), "No plan",
+            [Variance] > 0, "Over",
+            "On or under"
+        )
+
+    MEASURE 'Fact'[Actual YTD] = TOTALYTD ( [Actual], 'Calendar'[Date] )
+    MEASURE 'Fact'[Plan YTD] = TOTALYTD ( [Plan], 'Calendar'[Date] )
+
+    // Same comparison without the Administrative cost group, which has a plan but no actuals.
+    MEASURE 'Fact'[Plan ex Admin] =
+        CALCULATE ( [Plan], KEEPFILTERS ( 'Cost Element'[Cost Element Group] <> "Administrative" ) )
+    MEASURE 'Fact'[Variance ex Admin] =
+        CALCULATE ( [Variance], KEEPFILTERS ( 'Cost Element'[Cost Element Group] <> "Administrative" ) )
+    MEASURE 'Fact'[Variance ex Admin %] = DIVIDE ( [Variance ex Admin], ABS ( [Plan ex Admin] ) )
+
+    // Full-year error. Flattering, because each estimate already contains actual months.
+    MEASURE 'Fact'[LE1 Error %] = DIVIDE ( [LE1] - [Actual], ABS ( [Actual] ) )
+    MEASURE 'Fact'[LE2 Error %] = DIVIDE ( [LE2] - [Actual], ABS ( [Actual] ) )
+    MEASURE 'Fact'[LE3 Error %] = DIVIDE ( [LE3] - [Actual], ABS ( [Actual] ) )
+
+    // Error over the months each estimate really forecast: LE1 Apr-Dec, LE2 Oct-Dec, LE3 Jul-Dec.
+    MEASURE 'Fact'[LE1 Forecast Error %] =
+        CALCULATE ( [LE1 Error %], KEEPFILTERS ( 'Calendar'[Month No] >= 4 ) )
+    MEASURE 'Fact'[LE2 Forecast Error %] =
+        CALCULATE ( [LE2 Error %], KEEPFILTERS ( 'Calendar'[Month No] >= 10 ) )
+    MEASURE 'Fact'[LE3 Forecast Error %] =
+        CALCULATE ( [LE3 Error %], KEEPFILTERS ( 'Calendar'[Month No] >= 7 ) )
+
+EVALUATE
+    ROW (
+        "Actual", [Actual],
+        "Plan", [Plan],
+        "Variance", [Variance],
+        "Variance %", [Variance %],
+        "Actual YTD", [Actual YTD],
+        "Plan YTD", [Plan YTD],
+        "Plan ex Admin", [Plan ex Admin],
+        "Variance ex Admin", [Variance ex Admin],
+        "Variance ex Admin %", [Variance ex Admin %],
+        "LE1", [LE1],
+        "LE2", [LE2],
+        "LE3", [LE3],
+        "LE1 Error %", [LE1 Error %],
+        "LE2 Error %", [LE2 Error %],
+        "LE3 Error %", [LE3 Error %],
+        "LE1 Forecast Error %", [LE1 Forecast Error %],
+        "LE2 Forecast Error %", [LE2 Forecast Error %],
+        "LE3 Forecast Error %", [LE3 Forecast Error %]
+    )
