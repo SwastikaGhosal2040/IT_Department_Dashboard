@@ -25,6 +25,18 @@ The expected values were calculated from the CSVs in Python, separately from Pow
 - 0 orphan keys and 0 duplicate dimension keys across all 7 relationships.
 - All ID values are whole numbers.
 
+## Report interaction checks
+
+Tested in Power BI Desktop on 27 December 2026. Each filter was compared with totals calculated from the CSVs.
+
+| Check | Actual | Plan | Result |
+|---|---:|---:|---|
+| Region = Europe | $111.8M | $104.7M | Match; the filter also carries over to page 2 |
+| IT Area = Governance | $48.2M | $50.0M | Match |
+| Business Area = Infrastructure | $255.3M | $176.8M | Match |
+| Month = March | $72.2M | $70.4M | Match |
+| Drill through on Infrastructure | $249.9M | $168.9M | Match; the back arrow returns to page 1 |
+
 ## Findings behind the README observations
 
 ### 1. The overspend comes from a negative plan line
@@ -48,7 +60,18 @@ LE2's October-December total is only 0.1% off because errors cancel: it was too 
 
 It comes from -$125.3M of "Adjustments", offset exactly by adjustments under Sara Berg (+$105.4M), Brian Jinx (+$17.7M) and Clark Kent (+$2.1M). The net is zero. On the Accountability page, show these four together or add a note, because their individual variances are misleading.
 
-### 4. Other checked figures
+### 4. The overspend is concentrated in a few sub-areas
+
+Shares are of the total over-plan variance, adding up only the sub-areas that finished over plan (38 sub-areas have data).
+
+| | Sub-areas over plan | Total over plan | Top 3 | Top 3 share |
+|---|---:|---:|---|---:|
+| As reported | 17 | $99.5M | Core Infrastructure ($51.0M), Networking ($21.8M), Productivity ($9.7M) | 83% |
+| Without Administrative | 16 | $30.3M | Networking ($9.2M), Productivity ($7.7M), SSO ($2.5M) | 64% |
+
+All of these sub-areas are in the Infrastructure IT area. Core Infrastructure drops from first to fourth ($2.3M) without the Administrative line.
+
+### 5. Other checked figures
 
 - VPs over plan: 33 of 58, or 26 counting only VPs with a plan.
 - Total variance is +$47.5M (+5.9%) after rounding.
