@@ -95,7 +95,7 @@ Expected values for every measure are in [powerbi/VALIDATION.md](powerbi/VALIDAT
 | Cross-check in Excel | Pivot the CSVs and compare 3 numbers | Match |
 
 **B. Analytical checks**
-- Is the variance concentrated? A Pareto of variance by IT Sub Area shows what % of overspend comes from the top 3 sub-areas. Run it with and without the Administrative cost group.
+- Is the variance concentrated? A Pareto of variance by IT Sub Area shows what % of overspend comes from the top 3 sub-areas. Run it with and without the Administrative cost group. **Result:** yes. The top 3 sub-areas make up **83%** of all over-plan variance as reported, and **64%** without Administrative (details in [VALIDATION.md](powerbi/VALIDATION.md)).
 - Forecast-accuracy test: compare each LE only over the months it forecast. Full-year error is flattering because each LE already contains actual months.
 
 ---
@@ -132,7 +132,7 @@ Expected values for every measure are in [powerbi/VALIDATION.md](powerbi/VALIDAT
 ## 8. Deliverables
 
 - **[IT_Spend_Dashboard.pbix](IT_Spend_Dashboard.pbix):** 4 pages plus an IT Area drill-through page. To refresh it on another computer, set the `DataFolder` parameter to your own `data` folder (**Transform data > Edit parameters**).
-- **[CFO_Brief.docx](CFO_Brief.docx):** 1-page brief for the CFO (draft).
+- **[CFO_Brief.docx](CFO_Brief.docx):** 1-page brief for the CFO.
 
 ### Executive overview
 ![Executive overview: actual, plan and variance, with and without the Administrative plan line](screenshots/1-executive-overview.jpg)
